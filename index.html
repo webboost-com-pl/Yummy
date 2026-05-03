@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yummy! — Zamawianie jedzenia</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --red:#e50914;--red2:#c9000b;--yellow:#ffc400;--yellow2:#ffde59;
+      --black:#111827;--muted:#6b7280;--line:#eceff3;--bg:#fffaf2;--card:#fff;
+      --shadow:0 18px 45px rgba(17,24,39,.10);--soft:0 10px 25px rgba(17,24,39,.08);
+      --radius:24px;
+    }
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff 0%,#fff8ea 100%);color:var(--black);min-height:100vh}
+    button,input,textarea{font-family:inherit}
+    button{cursor:pointer;border:0}
+    .app{max-width:1240px;margin:auto;padding:18px}
+    .topbar{height:72px;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;box-shadow:var(--soft);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:12px;z-index:20}
+    .logo{display:flex;align-items:center;gap:9px;font-weight:900;font-size:24px;letter-spacing:-.04em;color:var(--black)}
+    .logo-badge{width:32px;height:32px;border-radius:12px;background:linear-gradient(135deg,var(--red),#ff671f);display:grid;place-items:center;color:#fff;transform:rotate(-8deg);box-shadow:0 10px 22px rgba(229,9,20,.25)}
+    .nav{display:flex;gap:22px;font-size:14px;font-weight:700;color:#333}.nav a{cursor:pointer;text-decoration:none;color:inherit}.nav a:hover{color:var(--red)}
+    .actions{display:flex;align-items:center;gap:10px}.iconbtn,.cart-pill{height:42px;border-radius:15px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px rgba(0,0,0,.04)}
+    .iconbtn{width:42px}.cart-pill{gap:8px;padding:0 14px;font-weight:900}.cart-dot{background:var(--yellow);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+    .screen{display:none;animation:fade .28s ease}.screen.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .hero{margin-top:0;display:grid;grid-template-columns:1fr 1.05fr;gap:28px;align-items:center;background:linear-gradient(135deg,#fff 0%,#fff8ec 100%);border:1px solid var(--line);border-radius:0 0 34px 34px;box-shadow:var(--shadow);overflow:hidden;min-height:560px;padding:58px 42px 36px;position:relative}
+    .hero:before{content:"";position:absolute;right:-80px;top:70px;width:430px;height:430px;border-radius:50%;background:radial-gradient(circle,#ffe58a 0%,#ffc400 55%,transparent 70%);opacity:.75}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff2be;border:1px solid #ffe28a;padding:9px 13px;border-radius:999px;font-size:13px;font-weight:900;margin-bottom:22px}
+    h1{font-size:76px;line-height:1.02;letter-spacing:-.06em;margin-bottom:22px;position:relative}.lead{font-size:18px;line-height:1.65;color:var(--muted);max-width:520px;margin-bottom:28px}
+    .btn{height:54px;padding:0 22px;border-radius:16px;font-weight:900;font-size:15px;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:9px}.btn:hover{transform:translateY(-2px)}
+    .btn-red{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 16px 30px rgba(229,9,20,.24)}.btn-yellow{background:var(--yellow);color:#191919}.btn-light{background:#fff;border:1px solid var(--line);color:var(--black)}
+    .food-stage{position:relative;min-height:430px;display:flex;align-items:center;justify-content:center;overflow:visible}.hero-product-img{position:relative;z-index:2;width:100%;max-width:620px;height:auto;max-height:390px;object-fit:contain;filter:drop-shadow(0 30px 25px rgba(0,0,0,.16));animation:float 3.6s ease-in-out infinite}.sun{display:none}.food-big{position:relative;width:min(610px,100%);height:390px;background:url('TUTAJ_WKLEJ_LINK_LUB_SCIEZKE_DO_ZDJECIA_PRODUKTOW.png') center/contain no-repeat;filter:drop-shadow(0 30px 25px rgba(0,0,0,.16));animation:float 3.6s ease-in-out infinite}.food-big:empty:before{content:'🍔🍟🥤';font-size:170px}.food-big:not(:empty){font-size:0}@keyframes float{50%{transform:translateY(-12px)}}
+    .floating{position:absolute;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:22px;padding:15px 18px;box-shadow:var(--shadow);font-weight:950;backdrop-filter:blur(12px)}.floating span{display:block;color:var(--muted);font-size:13px;margin-top:3px;font-weight:700}.f1{left:15px;bottom:70px}.f2{right:24px;top:48px}.f3{display:none}
+    .section-head{display:flex;justify-content:space-between;align-items:end;margin:30px 0 16px}.section-head h2{font-size:28px;letter-spacing:-.03em}.link{color:var(--red);font-weight:900;cursor:pointer}
+    .hero-features{margin:18px 0 34px;position:relative;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}.hero-features div{min-height:88px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:var(--soft);backdrop-filter:blur(14px);display:flex;flex-direction:column;justify-content:center}.hero-features b{display:block;font-size:16px}.hero-features span{display:block;color:var(--muted);font-size:14px;margin-top:6px}.restaurant-tile{background:linear-gradient(135deg,#fff7d7,#fff)!important;text-align:center;align-items:center}.promo-page{margin-top:24px}.promo-hero{background:linear-gradient(135deg,#fff,#fff2c2);border:1px solid #ffe7ad;border-radius:34px;box-shadow:var(--shadow);padding:44px;display:grid;grid-template-columns:1fr .8fr;gap:24px;align-items:center;overflow:hidden}.promo-hero h1{font-size:52px}.promo-hero-img{font-size:145px;text-align:center;filter:drop-shadow(0 25px 22px rgba(0,0,0,.13))}.promo-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}.promo-stat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--soft)}.promo-stat b{font-size:24px}.promo-section{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:var(--soft)}
+
+.restaurants-grid{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.promo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.promo-card{background:linear-gradient(135deg,#fff,#fff4d7);border:1px solid #ffe7ad;border-radius:24px;padding:22px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--soft);cursor:pointer;transition:.2s}.promo-card:hover,.product:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.promo-card h3{font-size:18px}.price{font-weight:950;font-size:22px;margin-top:12px}.old{font-size:13px;color:var(--muted);text-decoration:line-through;margin-left:5px}.promo-emoji{font-size:70px}
+    .menu-layout{display:grid;grid-template-columns:1fr 310px;gap:20px;margin-top:24px}.main-panel,.side-panel{background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:var(--soft);padding:22px}.cat-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.cat{padding:11px 17px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:900}.cat.active{background:var(--yellow);border-color:var(--yellow)}
+    .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.product{border:1px solid var(--line);border-radius:22px;padding:16px;transition:.2s;background:#fff;position:relative}.product-img{height:142px;border-radius:18px;background:linear-gradient(135deg,#fff7dd,#fff);display:grid;place-items:center;font-size:76px;margin-bottom:14px}.product h3{font-size:16px}.kcal{font-size:12px;color:var(--muted);margin:5px 0 12px}.prod-bottom{display:flex;justify-content:space-between;align-items:center}.add{width:38px;height:38px;border-radius:13px;background:var(--red);color:#fff;font-size:24px;font-weight:900}.small{font-size:13px;color:var(--muted)}
+    .mini-item,.cart-item,.summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:13px 0}.mini-left,.cart-left{display:flex;gap:12px;align-items:center}.mini-emoji{font-size:34px;width:44px;height:44px;border-radius:14px;background:#fff5d6;display:grid;place-items:center}.sum-total{font-size:24px;font-weight:950;margin-top:14px;display:flex;justify-content:space-between}.full{width:100%;margin-top:16px}
+    .detail{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:32px;box-shadow:var(--shadow);padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:28px}.back{font-weight:900;color:var(--muted);margin-bottom:12px;background:transparent}.detail-img{min-height:340px;border-radius:28px;background:linear-gradient(135deg,#fff7d8,#fff);display:grid;place-items:center;font-size:190px}.detail h2{font-size:38px;letter-spacing:-.04em;margin-bottom:18px}.option-title{font-weight:950;margin:18px 0 10px}.size-row{display:flex;gap:10px}.size{flex:1;height:54px;border-radius:16px;border:1px solid var(--line);background:#fff;font-weight:900}.size.active{border-color:var(--yellow);background:#fff8dd}.option-box{background:linear-gradient(180deg,#fff,#fffaf0);border:1px solid var(--line);border-radius:22px;padding:14px;margin:12px 0 18px;box-shadow:0 8px 18px rgba(17,24,39,.04)}.option-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.option-card{min-height:66px;border:1px solid var(--line);background:#fff;border-radius:18px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:.18s}.option-card:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(17,24,39,.07)}.option-card.active{border-color:var(--yellow);background:#fff8dc;box-shadow:0 10px 22px rgba(255,196,0,.16)}.option-card .left{display:flex;align-items:center;gap:10px}.option-emoji{width:38px;height:38px;border-radius:14px;background:#fff3bf;display:grid;place-items:center;font-size:20px}.option-card b{font-size:14px}.option-card small{display:block;color:var(--muted);font-weight:700;margin-top:2px}.ing{height:58px;border:1px solid var(--line);border-radius:18px;padding:0 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;background:#fff;transition:.18s}.ing:hover{border-color:#ffd43b;box-shadow:0 8px 18px rgba(17,24,39,.05)}.ing-left{display:flex;align-items:center;gap:10px}.ing-icon{width:36px;height:36px;border-radius:13px;background:#fff3bf;display:grid;place-items:center}.toggle{width:48px;height:27px;border-radius:999px;background:#ddd;position:relative}.toggle:before{content:"";width:21px;height:21px;background:#fff;border-radius:50%;position:absolute;left:3px;top:3px;transition:.2s}.toggle.on{background:var(--yellow)}.toggle.on:before{left:24px}.qty{display:flex;align-items:center;gap:14px}.qty button{width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:22px}.detail-bottom{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:22px}.pricebox{background:#fff8dd;border:1px solid #ffe28a;border-radius:18px;padding:14px 18px;min-width:150px}.pricebox b{font-size:28px}
+    .cart-layout,.checkout-layout{display:grid;grid-template-columns:1.35fr .65fr;gap:22px;margin-top:24px}.cart-list,.form-card,.pay-card,.confirm-card{background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:var(--soft);padding:24px}.qty-mini{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;overflow:hidden}.qty-mini button{width:34px;height:34px;background:#fff;font-weight:900}.remove{color:var(--red);font-weight:900;background:transparent}.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}.choice,.pay{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;cursor:pointer;font-weight:900}.choice.active,.pay.active{border-color:var(--red);background:#fff4f4}.promo-box{display:flex;gap:8px;margin:12px 0}.input{width:100%;height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;outline:0}.input:focus,textarea:focus{border-color:var(--yellow)}textarea.input{height:74px;padding-top:12px;resize:none}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.error{font-size:13px;color:var(--red);font-weight:800;margin-top:12px;display:none}.pay{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.badge{font-weight:950;font-size:18px}.visa{color:#1a4ad9}.blik{background:#111;color:#fff;border-radius:5px;padding:2px 7px}.apple{font-size:20px}.google{color:#4285f4}
+    .confirm-wrap{margin-top:24px;background:linear-gradient(135deg,#fff7d9,#fff);border:1px solid #ffe7ad;border-radius:32px;box-shadow:var(--shadow);padding:40px;text-align:center;position:relative;overflow:hidden}.confetti{position:absolute;inset:0;background-image:radial-gradient(var(--yellow) 2px,transparent 2px),radial-gradient(var(--red) 2px,transparent 2px);background-size:80px 80px,105px 105px;opacity:.32}.confirm-content{position:relative}.check{width:84px;height:84px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;margin:0 auto 18px;font-size:44px;color:#fff}.order-box{max-width:430px;margin:22px auto;background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--soft)}.order-no{font-size:30px;color:var(--red);font-weight:950;margin:10px 0}.progress{display:grid;grid-template-columns:repeat(3,1fr);max-width:720px;margin:34px auto;position:relative}.progress:before{content:"";position:absolute;top:28px;left:14%;right:14%;height:5px;background:#e5e7eb;border-radius:99px}.step{position:relative;z-index:1;font-weight:900}.circle{width:60px;height:60px;border-radius:50%;background:#fff;border:2px solid #e5e7eb;display:grid;place-items:center;margin:0 auto 10px;font-size:24px}.step.done .circle,.step.active .circle{background:var(--yellow);border-color:var(--yellow)}.button-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+    .empty{text-align:center;color:var(--muted);padding:35px 10px}.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:13px 18px;border-radius:999px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;z-index:99}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:920px){.restaurants-grid{grid-template-columns:repeat(2,1fr)}.hero-features{grid-template-columns:repeat(2,1fr);gap:12px}.hero-features div{border:1px solid var(--line);min-height:86px}.hero-features div{border-right:0;border-bottom:1px solid var(--line)}.nav{display:none}.hero,.detail,.menu-layout,.cart-layout,.checkout-layout{grid-template-columns:1fr}.hero{padding:30px}.product-grid,.promo-grid{grid-template-columns:1fr 1fr}h1{font-size:48px}.side-panel{order:-1}.detail-img{min-height:250px;font-size:140px}.cart-pill span.price-head{display:none}}
+    @media(max-width:560px){.restaurants-grid{grid-template-columns:1fr}.hero{padding:26px 18px 22px;min-height:auto;border-radius:24px;gap:8px}.hero:before{width:290px;height:290px;right:-110px;top:260px}.hero-features{grid-template-columns:1fr;gap:12px}.hero-features div{padding:14px 12px;border:1px solid var(--line);border-radius:18px;min-height:92px}.hero-features div:last-child{grid-column:1/-1;min-height:72px}.food-stage{min-height:245px}.hero-product-img{max-height:230px;max-width:105%;transform:translateX(8px)}.sun{width:210px;height:145px;right:-20px;bottom:24px}.f1,.f2{display:none}.hero h1:after{width:220px}.app{padding:10px}.topbar{height:64px;padding:0 12px}.logo{font-size:19px}.hero{border-radius:24px;padding:22px}.hero:before{width:320px;height:320px}h1{font-size:38px}.lead{font-size:15px}.food-big{font-size:130px}.floating{display:none}.product-grid,.promo-grid,.form-grid,.choice-grid{grid-template-columns:1fr}.main-panel,.side-panel,.cart-list,.form-card,.pay-card{padding:16px;border-radius:22px}.detail{padding:16px}.detail h2{font-size:30px}.section-head{align-items:flex-start;gap:8px;flex-direction:column}.promo-card{padding:16px}.actions{gap:5px}.iconbtn{display:none}.confirm-wrap{padding:26px 14px}.progress{font-size:12px}.button-row .btn{width:100%}}.hero-features{grid-template-columns:1fr;margin:14px 0 22px}.food-stage{min-height:300px}.food-big{height:260px}.sun{width:230px;height:170px}.f1{left:0;bottom:20px}.f2{right:0;top:18px}.hero h1:after{width:220px}.app{padding:10px}.topbar{height:64px;padding:0 12px}.logo{font-size:19px}.hero{border-radius:24px;padding:22px}.hero:before{width:320px;height:320px}h1{font-size:38px}.lead{font-size:15px}.food-big{font-size:130px}.floating{display:none}.product-grid,.promo-grid,.form-grid,.choice-grid{grid-template-columns:1fr}.main-panel,.side-panel,.cart-list,.form-card,.pay-card{padding:16px;border-radius:22px}.detail{padding:16px}.detail h2{font-size:30px}.section-head{align-items:flex-start;gap:8px;flex-direction:column}.promo-card{padding:16px}.actions{gap:5px}.iconbtn{display:none}.confirm-wrap{padding:26px 14px}.progress{font-size:12px}.button-row .btn{width:100%}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="logo" onclick="go('home')"><span class="logo-badge">Y</span>Yummy!</div>
+    <nav class="nav">
+      <a onclick="go('menu')">Menu</a>
+      <a onclick="go('promos')">Promocje</a>
+      <a onclick="go('restaurants')">Restauracje</a>
+      <a onclick="go('about')">O nas</a>
+      <a>Kontakt</a>
+    </nav>
+    <div class="actions"><button class="iconbtn">⌕</button><button class="iconbtn">👤</button><button class="cart-pill" onclick="go('cart')"><span class="cart-dot" id="cartCount">0</span> 🛒 <span class="price-head" id="headerTotal">0,00 zł</span></button></div>
+  </header>
+
+  <main>
+    <section class="screen active" id="home">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">⚡ Dostawa 30–45 min</div>
+          <h1>Zamów szybko<br>i wygodnie</h1>
+          <p class="lead">Twoje ulubione jedzenie, dostarczone na czas. Wybierz burgera, zestaw, napój albo deser i złóż zamówienie w kilku kliknięciach.</p>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><button class="btn btn-red" onclick="go('menu')">Rozpocznij zamówienie →</button><button class="btn btn-light" onclick="go('menu')">▶ Jak to działa?</button></div>
+        </div>
+        <div class="food-stage">
+          <div class="sun"></div>
+          <img class="hero-product-img" src="hero_img.png" alt="Burger, frytki i napój">
+          <div class="floating f1">⭐ 4.9/5<span>Ponad 2 500 opinii</span></div>
+          <div class="floating f2">🚀 Szybka dostawa<span>Zawsze na czas</span></div>
+        </div>
+      </div>
+      <div class="hero-features">
+        <div><b>🛵 Szybka dostawa</b><span>30–45 min</span></div>
+        <div><b>🏷️ Świeże promocje</b><span>Codziennie nowe okazje</span></div>
+        <div><b>🛡️ Bezpieczne płatności</b><span>Twoje dane są chronione</span></div>
+        <div class="restaurant-tile"><b>+120 restauracji</b><span>w Twojej okolicy</span></div>
+      </div>
+      <div class="section-head"><h2>Super okazje dla Ciebie 🔥</h2><span class="link" onclick="go('promos')">Zobacz wszystkie</span></div>
+      <div class="promo-grid" id="promoGrid"></div>
+    </section>
+
+    <section class="screen" id="promos">
+      <div class="promo-page">
+        <div class="promo-hero">
+          <div>
+            <div class="eyebrow">🔥 Promocje dnia</div>
+            <h1>Więcej jedzenia, mniej płacenia</h1>
+            <p class="lead">Wybierz gotowy zestaw promocyjny albo przejdź do menu i spersonalizuj swój posiłek tak, jak lubisz.</p>
+            <button class="btn btn-red" onclick="setCategory('Promocje')">Zobacz promocje →</button>
+          </div>
+          <div class="promo-hero-img"></div>
+        </div>
+
+        <div class="promo-stats">
+          <div class="promo-stat"><b>-20%</b><br><span class="small">na wybrane zestawy</span></div>
+          <div class="promo-stat"><b>2+1</b><br><span class="small">na wybrane desery</span></div>
+          <div class="promo-stat"><b>0 zł</b><br><span class="small">odbiór osobisty</span></div>
+        </div>
+
+        <div class="promo-section">
+          <div class="section-head" style="margin-top:0"><h2>Najlepsze okazje</h2><span class="link" onclick="setCategory('Promocje')">Przejdź do menu</span></div>
+          <div class="promo-grid" id="promoPageGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="restaurants">
+      <div style="margin-top:24px">
+        <div style="background:linear-gradient(135deg,#fff,#eef6ff);border:1px solid var(--line);border-radius:32px;padding:40px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center">
+          <div>
+            <div class="eyebrow">📍 Restauracje</div>
+            <h1 style="font-size:52px">Lokale Yummy! w różnych miejscowościach</h1>
+            <p class="lead">Sprawdź przykładowe punkty Yummy!, ich klimat, lokalizację i krótki opis miejsca.</p>
+            <button class="btn btn-red" onclick="go('menu')">Zobacz menu →</button>
+          </div>
+          <div style="font-size:120px;text-align:center">🍔🍕🥗</div>
+        </div>
+
+        <div class="restaurants-grid" id="restaurantsGrid"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="about">
+      <div style="margin-top:24px">
+        <div style="background:linear-gradient(135deg,#fff,#f3f7ff);border:1px solid var(--line);border-radius:32px;padding:40px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center">
+          <div>
+            <div class="eyebrow">👋 O nas</div>
+            <h1 style="font-size:54px">Tworzymy jedzenie, które naprawdę chce się jeść</h1>
+            <p class="lead">Yummy! to coś więcej niż fast-food. To miejsca tworzone przez ludzi, którzy lubią dobre jedzenie i chcą dawać innym szybkie, ale jakościowe doświadczenie.</p>
+          </div>
+          <div style="font-size:120px;text-align:center">🍔❤️</div>
+        </div>
+
+        <div style="margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+          <div style="background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--soft)">
+            <h3>🍔 Jakość jedzenia</h3>
+            <p class="small" style="margin-top:10px;line-height:1.6">Korzystamy ze sprawdzonych składników i dbamy o smak. Każdy burger, wrap czy zestaw jest przygotowywany tak, żeby klient naprawdę był zadowolony.</p>
+          </div>
+          <div style="background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--soft)">
+            <h3>👨‍🍳 Zespół</h3>
+            <p class="small" style="margin-top:10px;line-height:1.6">Nasi pracownicy to ludzie, którzy wiedzą co robią. Dbamy o dobrą atmosferę, dzięki czemu obsługa jest szybka, miła i profesjonalna.</p>
+          </div>
+          <div style="background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--soft)">
+            <h3>🚀 Rozwój</h3>
+            <p class="small" style="margin-top:10px;line-height:1.6">Stale się rozwijamy i otwieramy nowe lokale. Chcemy być dostępni w coraz większej liczbie miast i utrzymywać ten sam wysoki poziom.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:var(--soft)">
+          <h2>Nasza historia</h2>
+          <p class="small" style="margin-top:12px;line-height:1.7">
+            Yummy! zaczęło się od prostego pomysłu — zrobić fast-food, który nie jest „byle jaki”.
+            Od pierwszego lokalu skupialiśmy się na jakości, szybkości i doświadczeniu klienta.
+            Z czasem zaczęliśmy rozwijać kolejne punkty, ulepszać menu i budować markę,
+            która kojarzy się z dobrym jedzeniem i wygodą zamawiania.
+          </p>
+          <p class="small" style="margin-top:12px;line-height:1.7">
+            Dziś Yummy! to sieć nowoczesnych lokali, które łączą szybkość fast-foodu
+            z podejściem nastawionym na klienta. Naszym celem jest proste:
+            sprawić, żebyś wracał, bo było naprawdę dobre.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="menu">
+      <div class="menu-layout">
+        <div class="main-panel">
+          <div class="cat-row" id="catRow"></div>
+          <div class="section-head"><h2 id="catTitle">Burgery</h2></div>
+          <div class="product-grid" id="productGrid"></div>
+        </div>
+        <aside class="side-panel">
+          <h3>Twój koszyk</h3>
+          <div id="miniCart"></div>
+          <div class="sum-total"><span>Suma</span><span id="miniTotal">0,00 zł</span></div>
+          <button class="btn btn-yellow full" onclick="go('cart')">Zobacz koszyk</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen" id="detail"></section>
+
+    <section class="screen" id="cart">
+      <div class="cart-layout">
+        <div class="cart-list">
+          <h2>Twój koszyk</h2>
+          <div id="cartList"></div>
+          <h3 style="margin-top:25px">Sposób realizacji</h3>
+          <div class="choice-grid">
+            <div class="choice active" id="deliveryChoice" onclick="setFulfillment('Dostawa')">🚚 Dostawa<br><span class="small">30–45 min · 6,99 zł</span></div>
+            <div class="choice" id="pickupChoice" onclick="setFulfillment('Odbiór osobisty')">🏠 Odbiór osobisty<br><span class="small">15–20 min · za darmo</span></div>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <h3>Masz kod promocyjny?</h3>
+          <div class="promo-box"><input class="input" id="promoInput" placeholder="Wpisz kod"/><button class="btn btn-light" onclick="applyPromo()">Zastosuj</button></div>
+          <p class="small">Spróbuj kodu: <b>YUMMY10</b></p>
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+          <h3>Podsumowanie</h3>
+          <div id="cartSummary"></div>
+          <button class="btn btn-yellow full" onclick="checkoutStart()">Przejdź do płatności</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen" id="checkout">
+      <div class="checkout-layout">
+        <div class="form-card">
+          <h2>Realizacja zamówienia</h2>
+          <h3 style="margin:18px 0 10px">Dane kontaktowe</h3>
+          <div class="form-grid"><input class="input req" id="firstName" placeholder="Imię"><input class="input req" id="lastName" placeholder="Nazwisko"><input class="input req" id="phone" placeholder="Telefon"><input class="input req" id="email" placeholder="Email"></div>
+          <h3 style="margin:18px 0 10px">Adres dostawy</h3>
+          <input class="input req address" id="street" placeholder="Ulica i numer" style="margin-bottom:12px">
+          <div class="form-grid"><input class="input req address" id="zip" placeholder="Kod pocztowy"><input class="input req address" id="city" placeholder="Miasto"></div>
+          <textarea class="input" id="notes" placeholder="Uwagi do zamówienia (opcjonalnie)" style="margin-top:12px"></textarea>
+          <div class="error" id="formError">Uzupełnij wymagane pola.</div>
+        </div>
+        <aside class="pay-card">
+          <h3>Płatność</h3>
+          <div id="payMethods"></div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+          <h3>Podsumowanie zamówienia</h3>
+          <div id="checkoutSummary"></div>
+          <button class="btn btn-red full" onclick="placeOrder()">Zamawiam i płacę</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen" id="confirm">
+      <div class="confirm-wrap"><div class="confetti"></div><div class="confirm-content">
+        <div class="check">✓</div><h1 style="font-size:42px;margin-bottom:8px">Dziękujemy za zamówienie!</h1><p class="lead" style="margin:auto">Twoje zamówienie zostało przyjęte.</p>
+        <div class="order-box"><p>Numer zamówienia</p><div class="order-no" id="orderNo">#YUM123456</div><p>⏱ Szacowany czas realizacji<br><b>30–45 min</b></p></div>
+        <div class="progress"><div class="step done"><div class="circle">🧾</div>Przyjęto zamówienie</div><div class="step active"><div class="circle">🍳</div>Przygotowanie</div><div class="step"><div class="circle">✅</div>Gotowe do odbioru</div></div>
+        <div class="button-row"><button class="btn btn-light" onclick="resetAll();go('home')">Wróć na stronę główną</button><button class="btn btn-yellow" onclick="resetAll();go('menu')">Złóż kolejne zamówienie</button></div>
+      </div></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast">Dodano do koszyka</div>
+<script>
+const products=[
+{id:1,name:'Classic Burger',cat:'Burgery',emoji:'🍔',kcal:540,price:16.99},
+{id:2,name:'Cheese Burger',cat:'Burgery',emoji:'🍔',kcal:610,price:17.99},
+{id:3,name:'Bacon Burger',cat:'Burgery',emoji:'🥓🍔',kcal:710,price:19.99},
+{id:4,name:'Double Burger',cat:'Burgery',emoji:'🍔🍔',kcal:850,price:23.99},
+{id:5,name:'BBQ Burger',cat:'Burgery',emoji:'🍖🍔',kcal:780,price:21.99},
+{id:6,name:'Spicy Chicken',cat:'Burgery',emoji:'🌶️🍗',kcal:640,price:19.99},
+{id:7,name:'Frytki Duże',cat:'Frytki',emoji:'🍟',kcal:430,price:6.99},
+{id:8,name:'Coca-Cola 0,5L',cat:'Napoje',emoji:'🥤',kcal:210,price:5.00},
+{id:9,name:'Wrap Zestaw',cat:'Zestawy',emoji:'🌯🍟',kcal:920,price:21.99},
+{id:10,name:'Mega Zestaw',cat:'Zestawy',emoji:'🍔🍟🥤',kcal:1180,price:24.99},
+{id:11,name:'Lody',cat:'Desery',emoji:'🍦',kcal:260,price:7.99},
+{id:12,name:'Shake Waniliowy',cat:'Desery',emoji:'🥛',kcal:390,price:9.99},
+{id:13,name:'Zestaw Podwójny',cat:'Promocje',emoji:'🍔🍔🍟',kcal:1350,price:39.99,old:45.99},
+{id:14,name:'Promka Lunch',cat:'Promocje',emoji:'🍔🥤',kcal:830,price:18.99,old:23.99}
+];
+let cart=[],category='Burgery',fulfillment='Dostawa',discount=0,payment='Karta płatnicza',selected=null;
+const cats=['Burgery','Zestawy','Frytki','Napoje','Desery','Promocje'];
+function money(n){return n.toFixed(2).replace('.',',')+' zł'}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});renderAll();renderRestaurants()}
+
+function renderRestaurants(){
+  const data=[
+    {name:'Yummy! Poznań Centrum',rating:4.8,desc:'Duży, nowoczesny lokal blisko Starego Rynku. Dobry na szybki obiad po szkole, pracy albo zakupach.',emoji:'🏙️',place:'Poznań · okolice centrum'},
+    {name:'Yummy! Wrocław Rynek',rating:4.7,desc:'Przyjemny punkt w ruchliwej części miasta. Fajny klimat, dużo miejsca i szybka obsługa.',emoji:'🌆',place:'Wrocław · Rynek'},
+    {name:'Yummy! Warszawa Mokotów',rating:4.6,desc:'Lokal w biznesowej okolicy, idealny na lunch. Spokojniejsze wnętrze i wygodne stoliki.',emoji:'🏢',place:'Warszawa · Mokotów'},
+    {name:'Yummy! Kraków Kazimierz',rating:4.9,desc:'Klimatyczny lokal w turystycznej części miasta. Dobry wybór na wieczorne jedzenie ze znajomymi.',emoji:'🏛️',place:'Kraków · Kazimierz'},
+    {name:'Yummy! Gdańsk Wrzeszcz',rating:4.7,desc:'Punkt blisko galerii i przystanków. Wygodny na szybkie zamówienie na miejscu lub na wynos.',emoji:'🌊',place:'Gdańsk · Wrzeszcz'},
+    {name:'Yummy! Oborniki',rating:4.5,desc:'Mniejszy, lokalny punkt z luźniejszą atmosferą. Dobry dla rodzin i osób z okolicy.',emoji:'🏘️',place:'Oborniki Wielkopolskie · centrum'}
+  ];
+  const el=document.getElementById('restaurantsGrid');
+  if(!el) return;
+  el.innerHTML=data.map(r=>`
+    <div style="background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--soft);cursor:pointer;transition:.2s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+      <div style="font-size:54px;margin-bottom:10px">${r.emoji}</div>
+      <h3>${r.name}</h3>
+      <p class="small" style="margin-top:4px;font-weight:800;color:var(--red)">${r.place}</p>
+      <p class="small" style="margin-top:8px;line-height:1.55">${r.desc}</p>
+      <div style="margin-top:12px;font-weight:900">⭐ ${r.rating} · otwarte 10:00–22:00</div>
+    </div>
+  `).join('');
+}
+function showToast(t='Dodano do koszyka'){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1300)}
+function setCategory(c){category=c;renderProducts();go('menu')}
+function renderCats(){catRow.innerHTML=cats.map(c=>`<button class="cat ${c==category?'active':''}" onclick="setCategory('${c}')">${c}</button>`).join('')}
+function renderProducts(){catTitle.textContent=category;productGrid.innerHTML=products.filter(p=>p.cat==category).map(p=>`<div class="product" onclick="openDetail(${p.id})"><div class="product-img">${p.emoji}</div><h3>${p.name}</h3><p class="kcal">${p.kcal} kcal</p><div class="prod-bottom"><div><b>${money(p.price)}</b>${p.old?`<span class="old">${money(p.old)}</span>`:''}</div><button class="add" onclick="event.stopPropagation();quickAdd(${p.id})">+</button></div></div>`).join('')}
+function promoCardsHTML(){return products.filter(p=>p.cat=='Promocje'||p.cat=='Zestawy').map(p=>`<div class="promo-card" onclick="openDetail(${p.id})"><div><h3>${p.name}</h3><p class="small">Kliknij, aby spersonalizować zestaw</p><div class="price">${money(p.price)} ${p.old?`<span class="old">${money(p.old)}</span>`:''}</div></div><div class="promo-emoji">${p.emoji}</div></div>`).join('')}
+function renderPromos(){promoGrid.innerHTML=promoCardsHTML().split('</div></div>').slice(0,3).join('</div></div>')+'</div></div>'; if(document.getElementById('promoPageGrid')) promoPageGrid.innerHTML=promoCardsHTML()}
+function quickAdd(id){let p=products.find(x=>x.id==id);addItem({id:'p'+id,name:p.name,emoji:p.emoji,price:p.price,qty:1,desc:p.cat});showToast()}
+function openDetail(id){
+  let p=products.find(x=>x.id==id);
+  selected={
+    ...p,
+    size:'Średni',
+    qty:1,
+    ings:{Ser:true,Bekon:false,Sałata:true,Sos:true,Ogórek:true,Cebula:false},
+    wrap:{Kurczak:true,Ser:true,Sałata:true,Sos:true,Kukurydza:false,Cebula:false},
+    side:'Frytki',
+    drink:'Coca-Cola 0,5L'
+  };
+  renderDetail();
+  go('detail')
+}
+function detailPrice(){
+  // Burgery mają rozmiar i dodatki burgerowe.
+  if(selected.cat === 'Burgery'){
+    let base=selected.price;
+    let size={Mały:-1,Średni:0,Duży:3}[selected.size];
+    let extras=(selected.ings.Ser?1.5:0)+(selected.ings.Bekon?2:0)+(selected.ings.Sos?0.5:0);
+    return (base+size+extras)*selected.qty;
+  }
+
+  // Zestawy można personalizować osobno: rozmiar zestawu, dodatek, napój i składniki wrapa/burgera.
+  if(selected.cat === 'Zestawy' || selected.cat === 'Promocje'){
+    let base=selected.price;
+    let size={Mały:-2,Średni:0,Duży:4}[selected.size];
+    let sideExtra={Frytki:0,'Frytki duże':2.5,'Nuggetsy':4,'Sałatka':3}[selected.side] || 0;
+    let drinkExtra={'Coca-Cola 0,5L':0,'Woda':0,'Shake Waniliowy':4,'Sok pomarańczowy':2}[selected.drink] || 0;
+    let wrapExtras=(selected.wrap.Ser?1.5:0)+(selected.wrap.Sos?0.5:0)+(selected.wrap.Kukurydza?0.8:0);
+    return (base+size+sideExtra+drinkExtra+wrapExtras)*selected.qty;
+  }
+
+  // Napoje, frytki i desery mają prostą cenę × ilość.
+  return selected.price * selected.qty;
+}
+function renderDetail(){
+ let isBurger = selected.cat === 'Burgery';
+ let isSet = selected.cat === 'Zestawy' || selected.cat === 'Promocje';
+ let options = '';
+ const icons={Ser:'🧀',Bekon:'🥓',Sałata:'🥬',Sos:'🥫',Ogórek:'🥒',Cebula:'🧅',Kurczak:'🍗',Kukurydza:'🌽'};
+ const extraText=(k)=> k=='Ser'?'+1,50 zł':k=='Bekon'?'+2,00 zł':k=='Sos'?'+0,50 zł':k=='Kukurydza'?'+0,80 zł':'w cenie';
+
+ if(isBurger){
+   let ings=Object.keys(selected.ings).map(k=>`<div class="ing"><div class="ing-left"><span class="ing-icon">${icons[k]||'+'}</span><div><b>${k}</b><br><span class="small">${extraText(k)}</span></div></div><button class="toggle ${selected.ings[k]?'on':''}" onclick="selected.ings['${k}']=!selected.ings['${k}'];renderDetail()"></button></div>`).join('');
+   options = `<div class="option-title">Rozmiar burgera</div><div class="option-box"><div class="option-grid">${['Mały','Średni','Duży'].map(s=>`<button class="option-card ${selected.size==s?'active':''}" onclick="selected.size='${s}';renderDetail()"><span class="left"><span class="option-emoji">${s=='Mały'?'S':s=='Średni'?'M':'L'}</span><span><b>${s}</b><small>${s=='Mały'?'-1,00 zł':s=='Duży'?'+3,00 zł':'standard'}</small></span></span>✓</button>`).join('')}</div></div><div class="option-title">Składniki burgera</div><div class="option-box">${ings}</div>`;
+ }
+ else if(isSet){
+   let wrapIngs=Object.keys(selected.wrap).map(k=>`<div class="ing"><div class="ing-left"><span class="ing-icon">${icons[k]||'+'}</span><div><b>${k}</b><br><span class="small">${extraText(k)}</span></div></div><button class="toggle ${selected.wrap[k]?'on':''}" onclick="selected.wrap['${k}']=!selected.wrap['${k}'];renderDetail()"></button></div>`).join('');
+   options = `
+   <div class="option-title">Rozmiar zestawu</div>
+   <div class="option-box"><div class="option-grid">${['Mały','Średni','Duży'].map(s=>`<button class="option-card ${selected.size==s?'active':''}" onclick="selected.size='${s}';renderDetail()"><span class="left"><span class="option-emoji">${s=='Mały'?'S':s=='Średni'?'M':'L'}</span><span><b>${s}</b><small>${s=='Mały'?'-2,00 zł':s=='Duży'?'+4,00 zł':'standard'}</small></span></span>✓</button>`).join('')}</div></div>
+
+   <div class="option-title">Dodatek do zestawu</div>
+   <div class="option-box"><div class="option-grid">${['Frytki','Frytki duże','Nuggetsy','Sałatka'].map(s=>`<button class="option-card ${selected.side==s?'active':''}" onclick="selected.side='${s}';renderDetail()"><span class="left"><span class="option-emoji">${s.includes('Frytki')?'🍟':s=='Nuggetsy'?'🍗':'🥗'}</span><span><b>${s}</b><small>${s=='Frytki duże'?'+2,50 zł':s=='Nuggetsy'?'+4,00 zł':s=='Sałatka'?'+3,00 zł':'w cenie'}</small></span></span>✓</button>`).join('')}</div></div>
+
+   <div class="option-title">Napój do zestawu</div>
+   <div class="option-box"><div class="option-grid">${['Coca-Cola 0,5L','Woda','Shake Waniliowy','Sok pomarańczowy'].map(s=>`<button class="option-card ${selected.drink==s?'active':''}" onclick="selected.drink='${s}';renderDetail()"><span class="left"><span class="option-emoji">${s=='Woda'?'💧':s.includes('Shake')?'🥛':s.includes('Sok')?'🧃':'🥤'}</span><span><b>${s}</b><small>${s.includes('Shake')?'+4,00 zł':s.includes('Sok')?'+2,00 zł':'w cenie'}</small></span></span>✓</button>`).join('')}</div></div>
+
+   <div class="option-title">Składniki wrapa / kanapki</div>
+   <div class="option-box">${wrapIngs}</div>`;
+ }
+ else {
+   options = `<div class="option-title">Informacje</div><div class="option-box"><div class="ing"><div class="ing-left"><span class="ing-icon">ℹ️</span><div><b>${selected.cat}</b><br><span class="small">Bez personalizacji składników</span></div></div></div></div>`;
+ }
+
+ detail.innerHTML=`<div><button class="back" onclick="go('menu')">← Powrót do menu</button><div class="detail-img">${selected.emoji}</div></div><div><h2>${selected.name}</h2>${options}<div class="option-title">Ilość</div><div class="qty"><button onclick="selected.qty=Math.max(1,selected.qty-1);renderDetail()">−</button><b>${selected.qty}</b><button onclick="selected.qty++;renderDetail()">+</button></div><div class="detail-bottom"><div class="pricebox">Cena<br><b>${money(detailPrice())}</b></div><button class="btn btn-red" onclick="addDetail()">🛒 Dodaj do koszyka</button></div></div>`
+}
+function addDetail(){
+  let desc = selected.cat;
+  if(selected.cat === 'Burgery'){
+    let active=Object.entries(selected.ings).filter(x=>x[1]).map(x=>x[0]).join(', ');
+    desc = selected.size+' · '+active;
+  }
+  if(selected.cat === 'Zestawy' || selected.cat === 'Promocje'){
+    let activeWrap=Object.entries(selected.wrap).filter(x=>x[1]).map(x=>x[0]).join(', ');
+    desc = `${selected.size} · ${selected.side} · ${selected.drink} · składniki: ${activeWrap}`;
+  }
+  addItem({id:'d'+Date.now(),name:selected.name,emoji:selected.emoji,price:detailPrice()/selected.qty,qty:selected.qty,desc});
+  showToast();
+  go('menu')
+}
+function addItem(item){let same=cart.find(x=>x.name==item.name&&x.desc==item.desc&&Math.abs(x.price-item.price)<.01);same?same.qty+=item.qty:cart.push(item);renderAll()}
+function subtotal(){return cart.reduce((s,i)=>s+i.price*i.qty,0)}
+function deliveryFee(){return fulfillment=='Dostawa'&&cart.length?6.99:0}
+function total(){return Math.max(0,subtotal()+deliveryFee()-discount)}
+function renderMini(){miniCart.innerHTML=cart.length?cart.slice(0,4).map(i=>`<div class="mini-item"><div class="mini-left"><div class="mini-emoji">${i.emoji}</div><div><b>${i.name}</b><br><span class="small">${i.qty} × ${money(i.price)}</span></div></div></div>`).join(''):'<div class="empty">Koszyk jest pusty.</div>';miniTotal.textContent=money(total())}
+function renderCart(){cartList.innerHTML=cart.length?cart.map((i,idx)=>`<div class="cart-item"><div class="cart-left"><div class="mini-emoji">${i.emoji}</div><div><b>${i.name}</b><br><span class="small">${i.desc}</span></div></div><div class="qty-mini"><button onclick="changeQty(${idx},-1)">−</button><b>${i.qty}</b><button onclick="changeQty(${idx},1)">+</button></div><b>${money(i.price*i.qty)}</b><button class="remove" onclick="removeItem(${idx})">Usuń</button></div>`).join(''):'<div class="empty">Dodaj coś z menu, aby przejść dalej.</div>';renderSummary('cartSummary')}
+function renderSummary(id){document.getElementById(id).innerHTML=`<div class="summary-row"><span>Wartość zamówienia</span><b>${money(subtotal())}</b></div><div class="summary-row"><span>Dostawa</span><b>${money(deliveryFee())}</b></div>${discount?`<div class="summary-row"><span>Rabat</span><b>−${money(discount)}</b></div>`:''}<div class="sum-total"><span>Razem</span><span>${money(total())}</span></div>`}
+function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);renderAll()}
+function removeItem(i){cart.splice(i,1);renderAll()}
+function setFulfillment(f){fulfillment=f;deliveryChoice.classList.toggle('active',f=='Dostawa');pickupChoice.classList.toggle('active',f!='Dostawa');document.querySelectorAll('.address').forEach(x=>x.disabled=f!='Dostawa');renderAll()}
+function applyPromo(){let code=promoInput.value.trim().toUpperCase();if(code=='YUMMY10'&&subtotal()>0){discount=subtotal()*0.1;showToast('Kod YUMMY10 aktywny')}else{discount=0;showToast('Nieprawidłowy kod')}renderAll()}
+function checkoutStart(){if(!cart.length){showToast('Koszyk jest pusty');return}go('checkout')}
+function renderPay(){payMethods.innerHTML=['Karta płatnicza','BLIK','Apple Pay','Google Pay'].map(m=>`<div class="pay ${payment==m?'active':''}" onclick="payment='${m}';renderPay()"><span>${m}</span><span class="badge ${m.includes('Karta')?'visa':m=='BLIK'?'blik':m.includes('Apple')?'apple':'google'}">${m.includes('Karta')?'VISA ●':m=='BLIK'?'blik':m.includes('Apple')?' Pay':'G Pay'}</span></div>`).join('')}
+function renderCheckout(){renderSummary('checkoutSummary');renderPay();document.querySelectorAll('.address').forEach(x=>x.disabled=fulfillment!='Dostawa')}
+function placeOrder(){let fields=[...document.querySelectorAll('.req')].filter(x=>!x.disabled);let bad=fields.some(x=>!x.value.trim());formError.style.display=bad?'block':'none';if(bad){showToast('Uzupełnij wymagane pola');return}orderNo.textContent='#YUM'+Math.floor(100000+Math.random()*899999);go('confirm')}
+function resetAll(){cart=[];discount=0;fulfillment='Dostawa';payment='Karta płatnicza';document.querySelectorAll('input,textarea').forEach(x=>x.value='');setFulfillment('Dostawa');renderAll()}
+function renderHeader(){cartCount.textContent=cart.reduce((s,i)=>s+i.qty,0);headerTotal.textContent=money(total())}
+function renderAll(){renderHeader();renderMini();renderCart();renderCheckout()}
+renderCats();renderProducts();renderPromos();renderAll();
+</script>
+</body>
+</html>
